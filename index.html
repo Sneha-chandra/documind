@@ -4,109 +4,128 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DocuMind — AI Document Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
   --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;
-  --yellow:#d29922;--red:#f85149;--purple:#bc8cff;--orange:#f0883e;
-  --radius:10px;
+  --yellow:#d29922;--red:#f85149;--purple:#bc8cff;--orange:#f0883e;--radius:10px;
 }
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;min-height:100vh}
-
 header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;position:sticky;top:0;z-index:100}
 .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
 .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--purple),var(--accent));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
 .logo-sub{font-size:11px;color:var(--muted);font-weight:400}
-.btn{background:var(--accent);border:none;border-radius:6px;color:#000;font-size:12px;font-weight:700;padding:7px 16px;cursor:pointer;transition:opacity .2s;white-space:nowrap}
-.btn:hover{opacity:.85}
+.header-actions{display:flex;gap:8px;align-items:center}
+.btn{background:var(--accent);border:none;border-radius:6px;color:#000;font-size:12px;font-weight:700;padding:7px 16px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{opacity:.85;transform:translateY(-1px)}
 .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.05)}
 .btn-purple{background:var(--purple);color:#0d1117}
-
+.btn-sm{padding:5px 12px;font-size:11px}
+.export-wrap{position:relative}
+.export-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px;min-width:170px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.export-menu.open{display:block}
+.export-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px;transition:.15s}
+.export-item:hover{background:var(--bg3);color:var(--accent)}
 main{max-width:1200px;margin:0 auto;padding:32px 24px}
-
-/* ── Hero ── */
-.hero{text-align:center;padding:32px 0 40px}
-.hero h1{font-size:40px;font-weight:900;letter-spacing:-1px;margin-bottom:12px}
+.hero{text-align:center;padding:40px 0 48px}
+.hero h1{font-size:42px;font-weight:900;letter-spacing:-1.5px;margin-bottom:14px;line-height:1.1}
 .hero h1 span{background:linear-gradient(135deg,var(--purple),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{color:var(--muted);font-size:15px;max-width:500px;margin:0 auto 24px;line-height:1.6}
+.hero p{color:var(--muted);font-size:15px;max-width:520px;margin:0 auto 28px;line-height:1.7}
 .feature-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .pill{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--muted)}
-
-/* ── Upload / Input ── */
-.input-area{background:var(--bg2);border:2px dashed var(--border);border-radius:14px;padding:32px;text-align:center;cursor:pointer;transition:.3s;margin-bottom:20px;position:relative}
-.input-area:hover,.input-area.drag{border-color:var(--accent);background:rgba(88,166,255,.04)}
-.input-area h3{font-size:16px;margin-bottom:6px}
-.input-area p{color:var(--muted);font-size:13px;margin-bottom:16px}
-.input-area input[type=file]{display:none}
-.or-div{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin-bottom:16px}
-.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
-textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:14px;font-size:13px;font-family:inherit;resize:vertical;min-height:140px;outline:none;line-height:1.6}
-textarea:focus{border-color:var(--accent)}
-textarea::placeholder{color:var(--muted)}
-
-/* ── Demo docs ── */
-.demo-docs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
-.demo-doc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:.2s;font-size:13px;display:flex;align-items:center;gap:8px}
+.section-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.demo-docs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.demo-doc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.2s;font-size:12px;display:flex;align-items:center;gap:8px}
 .demo-doc:hover{border-color:var(--accent);color:var(--accent)}
 .demo-doc.active{border-color:var(--accent);background:rgba(88,166,255,.08);color:var(--accent)}
-
-/* ── Processing steps ── */
-.steps{display:flex;gap:12px;align-items:center;padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px}
+.input-area{background:var(--bg2);border:2px dashed var(--border);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:.3s;margin-bottom:16px}
+.input-area:hover,.input-area.drag{border-color:var(--accent);background:rgba(88,166,255,.04)}
+.input-area h3{font-size:15px;margin-bottom:6px}
+.input-area p{color:var(--muted);font-size:13px;margin-bottom:14px}
+.input-area input[type=file]{display:none}
+.textarea-wrap{position:relative;margin-bottom:4px}
+textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:14px;font-size:13px;font-family:inherit;resize:vertical;min-height:140px;outline:none;line-height:1.7}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:var(--muted)}
+.word-counter{position:absolute;bottom:10px;right:12px;font-size:11px;color:var(--muted);pointer-events:none}
+.or-div{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:14px 0}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
+.analyze-row{display:flex;gap:12px;align-items:center;margin:16px 0 32px;flex-wrap:wrap}
+.depth-group{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.depth-group select{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:5px 10px;font-size:12px}
+.shortcut-hint{font-size:11px;color:var(--muted);margin-left:auto}
+kbd{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:10px;font-family:monospace}
+.steps{display:flex;gap:10px;align-items:center;padding:12px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;flex-wrap:wrap}
 .step{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .step.done{color:var(--green)}.step.active-step{color:var(--accent)}
 .step-dot{width:8px;height:8px;border-radius:50%;background:var(--bg3);border:1px solid var(--border)}
-.step.done .step-dot{background:var(--green)}.step.active-step .step-dot{background:var(--accent);box-shadow:0 0 6px var(--accent)}
-.step-arrow{color:var(--muted);font-size:10px}
-
-/* ── Results ── */
-.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.step.done .step-dot{background:var(--green)}.step.active-step .step-dot{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.step-arrow{color:var(--border);font-size:10px}
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.stat-mini{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;text-align:center;flex:1;min-width:88px;position:relative;overflow:hidden}
+.stat-mini::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--accent))}
+.stat-mini-val{font-size:22px;font-weight:800;color:var(--accent)}
+.stat-mini-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 18px;font-size:13px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.tab:hover{color:var(--text)}.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
 .card-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
 .card-head h3{font-size:13px;font-weight:600}
 .card-body{padding:16px}
-
-/* ── Summary ── */
-.summary-text{font-size:13px;line-height:1.8;color:var(--text)}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.summary-text{font-size:13px;line-height:1.9;color:var(--text)}
 .summary-text .highlight{background:rgba(88,166,255,.15);border-radius:3px;padding:1px 3px;color:var(--accent)}
-
-/* ── Topics ── */
+.sentiment-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:14px 0 4px}
+.sent-pos{background:var(--green);transition:width .6s ease}
+.sent-neu{background:var(--bg3);transition:width .6s ease}
+.sent-neg{background:var(--red);transition:width .6s ease}
+.sent-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 .topic-tags{display:flex;flex-wrap:wrap;gap:8px}
-.topic-tag{border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;cursor:default}
-
-/* ── Key sentences ── */
-.key-sentence{padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg3);border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;margin-bottom:8px}
+.topic-tag{border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;cursor:default;transition:.2s}
+.topic-tag:hover{transform:translateY(-2px)}
+.ner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.ner-category{background:var(--bg3);border-radius:8px;padding:12px}
+.ner-cat-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.ner-items{display:flex;flex-wrap:wrap;gap:6px}
+.ner-badge{border-radius:4px;padding:3px 8px;font-size:11px;font-weight:500}
+.word-cloud{display:flex;flex-wrap:wrap;gap:10px;padding:16px;align-items:center;justify-content:center;line-height:1.6}
+.cloud-word{cursor:default;transition:.2s;border-radius:4px;padding:2px 6px}
+.cloud-word:hover{transform:scale(1.2)}
+.key-sentence{padding:12px 14px;border-left:3px solid var(--accent);background:var(--bg3);border-radius:0 8px 8px 0;font-size:13px;line-height:1.7;margin-bottom:10px}
 .key-sentence.high{border-color:var(--green)}.key-sentence.medium{border-color:var(--yellow)}
-
-/* ── Q&A ── */
-.qa-input-row{display:flex;gap:8px;margin-bottom:14px}
-.qa-input-row input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 12px;font-size:13px;outline:none}
+.sent-meta{font-size:10px;color:var(--muted);margin-bottom:6px;display:flex;gap:12px}
+.bigram-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bigram-chip{background:rgba(188,140,255,.1);border:1px solid rgba(188,140,255,.3);color:var(--purple);border-radius:6px;padding:4px 10px;font-size:12px}
+.qa-input-row{display:flex;gap:8px;margin-bottom:12px}
+.qa-input-row input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:9px 12px;font-size:13px;outline:none}
 .qa-input-row input:focus{border-color:var(--accent)}
 .qa-input-row input::placeholder{color:var(--muted)}
-.qa-result{background:var(--bg3);border-radius:8px;padding:14px;font-size:13px;line-height:1.7;border-left:3px solid var(--purple)}
-.qa-question{font-size:12px;color:var(--muted);margin-bottom:8px}
-
-/* ── Stats row ── */
-.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.stat-mini{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:80px}
-.stat-mini-val{font-size:20px;font-weight:800;color:var(--accent)}
-.stat-mini-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
-
-/* ── Sentiment ── */
-.sentiment-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0}
-.sent-pos{background:var(--green)}
-.sent-neu{background:var(--bg3)}
-.sent-neg{background:var(--red)}
-
-/* ── Loading ── */
-.loading-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;gap:14px}
-.spinner{width:36px;height:36px;border:3px solid var(--bg3);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
+.quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--muted);transition:.2s}
+.chip:hover{border-color:var(--purple);color:var(--purple)}
+.qa-result-card{background:var(--bg3);border-radius:8px;padding:16px;border-left:3px solid var(--purple)}
+.qa-q-text{font-size:11px;color:var(--muted);margin-bottom:10px}
+.qa-answer-text{font-size:13px;line-height:1.8}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-wrap{position:relative;height:260px}
+.readability-gauge{text-align:center;padding:20px}
+.gauge-score{font-size:56px;font-weight:900}
+.gauge-label{font-size:14px;color:var(--muted);margin-top:4px}
+.gauge-bar{height:8px;border-radius:4px;background:var(--bg3);margin:12px 0;overflow:hidden}
+.gauge-fill{height:100%;border-radius:4px;transition:width 1s}
+.history-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:24px}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg3);border-radius:6px;margin-bottom:6px;font-size:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;z-index:1000;transform:translateY(80px);opacity:0;transition:.3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:10px;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{transform:translateY(0);opacity:1}
 .hidden{display:none!important}
-@media(max-width:750px){.results-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.results-grid,.chart-grid{grid-template-columns:1fr}.hero h1{font-size:28px}.shortcut-hint{display:none}}
 </style>
 </head>
 <body>
@@ -120,446 +139,596 @@ textarea::placeholder{color:var(--muted)}
         <div class="logo-sub">AI Document Intelligence</div>
       </div>
     </div>
-    <div style="display:flex;gap:10px">
-      <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
-      <button class="btn btn-purple" onclick="exportResults()">↓ Export</button>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="toggleHistory()">📋 History</button>
+      <div class="export-wrap">
+        <button class="btn btn-ghost btn-sm" onclick="toggleExportMenu()">↓ Export ▾</button>
+        <div class="export-menu" id="export-menu">
+          <div class="export-item" onclick="exportAs('txt')">📄 Plain Text (.txt)</div>
+          <div class="export-item" onclick="exportAs('md')">📝 Markdown (.md)</div>
+          <div class="export-item" onclick="exportAs('json')">{ } JSON (.json)</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
     </div>
   </div>
 </header>
 
 <main>
-
 <div class="hero">
   <h1>Understand any document <span>instantly</span></h1>
-  <p>Paste or upload a document — AI extracts a summary, key topics, important sentences, and answers your questions.</p>
+  <p>Paste or upload text — DocuMind extracts summaries, topics, entities, sentiment, and answers questions. Everything runs in your browser. No data leaves your device.</p>
   <div class="feature-pills">
-    <div class="pill">📝 Smart Summarization</div>
-    <div class="pill">🏷️ Topic Extraction</div>
-    <div class="pill">💬 Document Q&A</div>
+    <div class="pill">📝 Extractive Summary</div>
+    <div class="pill">🏷️ Topic Detection</div>
+    <div class="pill">🔍 Named Entity Recognition</div>
     <div class="pill">📊 Sentiment Analysis</div>
-    <div class="pill">🔍 Key Insights</div>
+    <div class="pill">☁️ Word Cloud</div>
+    <div class="pill">💬 Document Q&A</div>
+    <div class="pill">📈 Charts</div>
+    <div class="pill">📐 Readability Score</div>
   </div>
 </div>
 
-<div style="margin-bottom:10px;font-size:13px;color:var(--muted)">Try a demo document:</div>
+<div id="history-panel" class="history-panel hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span style="font-weight:600;font-size:13px">📋 Recent Analyses</span>
+    <button class="btn btn-ghost btn-sm" onclick="clearHistory()">Clear All</button>
+  </div>
+  <div id="history-list"><div style="color:var(--muted);font-size:13px">No saved analyses yet.</div></div>
+</div>
+
+<div class="section-label">Try a demo document:</div>
 <div class="demo-docs">
-  <div class="demo-doc" onclick="loadDemo('blockchain')">⛓️ Blockchain & IoT Whitepaper</div>
-  <div class="demo-doc" onclick="loadDemo('ai')">🤖 AI in Healthcare Report</div>
-  <div class="demo-doc" onclick="loadDemo('startup')">🚀 Startup Pitch Deck Notes</div>
+  <div class="demo-doc" onclick="loadDemo('blockchain',this)">⛓️ Blockchain & IoT</div>
+  <div class="demo-doc" onclick="loadDemo('ai',this)">🏥 AI in Healthcare</div>
+  <div class="demo-doc" onclick="loadDemo('startup',this)">🚀 Startup Pitch</div>
+  <div class="demo-doc" onclick="loadDemo('climate',this)">🌱 Climate Tech</div>
+  <div class="demo-doc" onclick="loadDemo('legal',this)">⚖️ Legal Contract</div>
 </div>
 
 <div class="input-area" id="drop-zone" ondragover="onDrag(event,true)" ondragleave="onDrag(event,false)" ondrop="onDrop(event)">
   <div style="font-size:36px;margin-bottom:10px">📄</div>
   <h3>Drop your document here</h3>
-  <p>Supports PDF, DOCX, TXT — or paste text below</p>
+  <p>Supports TXT, MD, CSV — or paste text below</p>
   <button class="btn" onclick="document.getElementById('file-in').click()">Browse Files</button>
-  <input type="file" id="file-in" accept=".txt,.pdf,.docx,.doc,.md" onchange="handleFile(event)">
+  <input type="file" id="file-in" accept=".txt,.md,.csv" onchange="handleFile(event)">
 </div>
 
 <div class="or-div">or paste text directly</div>
 
-<textarea id="doc-input" placeholder="Paste your document, report, research paper, meeting notes, or any text here…"></textarea>
-
-<div style="display:flex;gap:10px;margin-top:14px;margin-bottom:28px">
-  <button class="btn" style="padding:10px 28px;font-size:13px" onclick="analyzeDoc()">🧠 Analyze Document</button>
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
-    <span>Depth:</span>
-    <select id="depth-sel" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 8px;font-size:12px">
-      <option value="quick">Quick (2s)</option>
-      <option value="standard" selected>Standard (3s)</option>
-      <option value="deep">Deep Analysis (5s)</option>
-    </select>
-  </div>
+<div class="textarea-wrap">
+  <textarea id="doc-input" placeholder="Paste your document, research paper, meeting notes, or any text here…" oninput="updateWordCount()"></textarea>
+  <div class="word-counter" id="word-counter">0 words</div>
 </div>
 
-<!-- ── Results ── -->
+<div class="analyze-row">
+  <button class="btn" style="padding:10px 28px;font-size:13px" onclick="analyzeDoc()">🧠 Analyze Document</button>
+  <div class="depth-group">
+    <span>Analysis:</span>
+    <select id="depth-sel">
+      <option value="quick">Quick (2s)</option>
+      <option value="standard" selected>Standard (3s)</option>
+      <option value="deep">Deep (5s)</option>
+    </select>
+  </div>
+  <div class="shortcut-hint">Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to analyze</div>
+</div>
+
 <div id="results-area" class="hidden">
 
   <div class="steps" id="steps-row">
-    <div class="step done" id="s1"><div class="step-dot"></div>Parsing</div>
+    <div class="step" id="s1"><div class="step-dot"></div>Parsing</div>
     <div class="step-arrow">›</div>
-    <div class="step done" id="s2"><div class="step-dot"></div>Chunking</div>
+    <div class="step" id="s2"><div class="step-dot"></div>Chunking</div>
     <div class="step-arrow">›</div>
-    <div class="step done" id="s3"><div class="step-dot"></div>Embedding</div>
+    <div class="step" id="s3"><div class="step-dot"></div>TF-IDF</div>
     <div class="step-arrow">›</div>
-    <div class="step done" id="s4"><div class="step-dot"></div>Analyzing</div>
+    <div class="step" id="s4"><div class="step-dot"></div>TextRank</div>
     <div class="step-arrow">›</div>
-    <div class="step done" id="s5"><div class="step-dot"></div>✓ Done</div>
+    <div class="step" id="s5"><div class="step-dot"></div>NER</div>
+    <div class="step-arrow">›</div>
+    <div class="step" id="s6"><div class="step-dot"></div>✓ Done</div>
   </div>
 
   <div class="stat-row">
     <div class="stat-mini"><div class="stat-mini-val" id="stat-words">0</div><div class="stat-mini-label">Words</div></div>
     <div class="stat-mini"><div class="stat-mini-val" id="stat-sent">0</div><div class="stat-mini-label">Sentences</div></div>
     <div class="stat-mini"><div class="stat-mini-val" id="stat-topics">0</div><div class="stat-mini-label">Topics</div></div>
+    <div class="stat-mini"><div class="stat-mini-val" id="stat-entities">0</div><div class="stat-mini-label">Entities</div></div>
     <div class="stat-mini"><div class="stat-mini-val" id="stat-read">0m</div><div class="stat-mini-label">Read Time</div></div>
     <div class="stat-mini"><div class="stat-mini-val" id="stat-compress">0%</div><div class="stat-mini-label">Compressed</div></div>
+    <div class="stat-mini"><div class="stat-mini-val" id="stat-readability">–</div><div class="stat-mini-label">Readability</div></div>
   </div>
 
-  <div class="results-grid">
-    <div class="card" style="grid-column:1/-1">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('overview',this)">📋 Overview</div>
+    <div class="tab" onclick="switchTab('entities',this)">🔍 Entities</div>
+    <div class="tab" onclick="switchTab('sentences',this)">💡 Key Sentences</div>
+    <div class="tab" onclick="switchTab('charts',this)">📈 Charts</div>
+    <div class="tab" onclick="switchTab('qa',this)">💬 Q&amp;A</div>
+  </div>
+
+  <!-- Overview -->
+  <div class="tab-panel active" id="tab-overview">
+    <div class="card">
       <div class="card-head">
         <h3>📝 Executive Summary</h3>
         <div style="display:flex;gap:8px;align-items:center">
           <span id="sentiment-label" style="font-size:12px;color:var(--muted)"></span>
-          <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="copySummary()">Copy</button>
+          <button class="btn btn-ghost btn-sm" onclick="copySummary()">Copy</button>
         </div>
       </div>
       <div class="card-body">
         <div class="summary-text" id="summary-text"></div>
-        <div class="sentiment-bar" id="sent-bar" style="margin-top:14px"></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px">
-          <span>Positive</span><span>Neutral</span><span>Negative</span>
+        <div class="sentiment-bar" style="margin-top:16px">
+          <div class="sent-pos" id="bar-pos" style="width:0%"></div>
+          <div class="sent-neu" id="bar-neu" style="width:100%"></div>
+          <div class="sent-neg" id="bar-neg" style="width:0%"></div>
+        </div>
+        <div class="sent-labels">
+          <span id="pos-pct">Positive 0%</span><span>Neutral</span><span id="neg-pct">Negative 0%</span>
         </div>
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-head"><h3>🏷️ Key Topics</h3><span id="topic-count" style="font-size:12px;color:var(--muted)"></span></div>
-      <div class="card-body"><div class="topic-tags" id="topics-area"></div></div>
+    <div class="results-grid">
+      <div class="card">
+        <div class="card-head"><h3>🏷️ Detected Topics</h3><span id="topic-count" style="font-size:12px;color:var(--muted)"></span></div>
+        <div class="card-body"><div class="topic-tags" id="topics-area"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🔗 Key Phrases</h3><span style="font-size:12px;color:var(--muted)">Repeated bigrams</span></div>
+        <div class="card-body"><div class="bigram-chips" id="bigrams-area"></div></div>
+      </div>
     </div>
+  </div>
 
+  <!-- Entities -->
+  <div class="tab-panel" id="tab-entities">
     <div class="card">
-      <div class="card-head"><h3>💡 Key Sentences</h3><span style="font-size:12px;color:var(--muted)">Ranked by importance</span></div>
+      <div class="card-head"><h3>🔍 Named Entity Recognition</h3><span style="font-size:12px;color:var(--muted)">Auto-detected</span></div>
+      <div class="card-body"><div class="ner-grid" id="ner-grid"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>☁️ Keyword Word Cloud</h3><span style="font-size:12px;color:var(--muted)">Size = TF-IDF score</span></div>
+      <div class="card-body"><div class="word-cloud" id="word-cloud"></div></div>
+    </div>
+  </div>
+
+  <!-- Key Sentences -->
+  <div class="tab-panel" id="tab-sentences">
+    <div class="card">
+      <div class="card-head"><h3>💡 Key Sentences</h3><span style="font-size:12px;color:var(--muted)">Ranked by TextRank score</span></div>
       <div class="card-body" id="key-sentences"></div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-head"><h3>💬 Ask a Question</h3><span class="pill" style="font-size:11px">Document Q&A</span></div>
-    <div class="card-body">
-      <div class="qa-input-row">
-        <input id="qa-input" placeholder="What is the main conclusion? What are the risks? Who is the target audience?" onkeydown="if(event.key==='Enter')askQuestion()">
-        <button class="btn" onclick="askQuestion()">Ask</button>
+  <!-- Charts -->
+  <div class="tab-panel" id="tab-charts">
+    <div class="chart-grid">
+      <div class="card">
+        <div class="card-head"><h3>📊 Keyword Frequency</h3><span style="font-size:12px;color:var(--muted)">Top 10 terms</span></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="keyword-chart"></canvas></div></div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-        <span class="chip" style="cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted)" onclick="quickQ(this)">What is the main conclusion?</span>
-        <span class="chip" style="cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted)" onclick="quickQ(this)">What are the key risks?</span>
-        <span class="chip" style="cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted)" onclick="quickQ(this)">Who is the target audience?</span>
-        <span class="chip" style="cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted)" onclick="quickQ(this)">What technologies are mentioned?</span>
+      <div class="card">
+        <div class="card-head"><h3>🎯 Sentiment Breakdown</h3><span style="font-size:12px;color:var(--muted)">Lexicon-based</span></div>
+        <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="sentiment-chart"></canvas></div></div>
       </div>
-      <div id="qa-result" class="hidden">
-        <div class="qa-question" id="qa-q-display"></div>
-        <div class="qa-result" id="qa-answer"></div>
+    </div>
+    <div class="results-grid">
+      <div class="card">
+        <div class="card-head"><h3>📐 Readability Score</h3><span style="font-size:12px;color:var(--muted)">Flesch-Kincaid approx.</span></div>
+        <div class="card-body">
+          <div class="readability-gauge">
+            <div class="gauge-score" id="gauge-score" style="color:var(--accent)">–</div>
+            <div class="gauge-label" id="gauge-label">Computing…</div>
+            <div class="gauge-bar"><div class="gauge-fill" id="gauge-fill" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--muted)">0 = Academic &nbsp;·&nbsp; 100 = Very Easy</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📏 Linguistic Metrics</h3></div>
+        <div class="card-body" id="doc-stats-detail"></div>
       </div>
     </div>
   </div>
 
-</div>
+  <!-- Q&A -->
+  <div class="tab-panel" id="tab-qa">
+    <div class="card">
+      <div class="card-head"><h3>💬 Document Q&amp;A</h3><span style="font-size:12px;color:var(--muted)">Keyword-retrieval powered</span></div>
+      <div class="card-body">
+        <div class="qa-input-row">
+          <input id="qa-input" placeholder="Ask anything about the document…" onkeydown="if(event.key==='Enter')askQuestion()">
+          <button class="btn" onclick="askQuestion()">Ask</button>
+        </div>
+        <div class="quick-chips">
+          <span class="chip" onclick="quickQ(this)">What is the main conclusion?</span>
+          <span class="chip" onclick="quickQ(this)">What are the key risks?</span>
+          <span class="chip" onclick="quickQ(this)">Who is the target audience?</span>
+          <span class="chip" onclick="quickQ(this)">What technologies are mentioned?</span>
+          <span class="chip" onclick="quickQ(this)">What are the main benefits?</span>
+          <span class="chip" onclick="quickQ(this)">What is the market opportunity?</span>
+        </div>
+        <div id="qa-result" class="hidden">
+          <div class="qa-result-card">
+            <div class="qa-q-text" id="qa-q-display"></div>
+            <div class="qa-answer-text" id="qa-answer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /results-area -->
 </main>
 
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
 <script>
+// ── Demo data ────────────────────────────────────────────────────────────────
 const DEMOS = {
-  blockchain: {
-    title: 'Blockchain & IoT Whitepaper',
-    text: `Blockchain technology combined with the Internet of Things (IoT) represents a transformative convergence for modern industrial systems. Traditional warehouse management systems suffer from data silos, lack of transparency, and vulnerability to fraud. Permissioned blockchain architectures, such as Hyperledger Fabric, offer a solution by providing an immutable, distributed ledger that records every transaction in a tamper-proof manner.
-
-The integration of RFID sensors, ESP32 microcontrollers, and edge computing gateways enables real-time data collection from physical warehouse environments. Each scan event — receipt, transfer, picking, or shipment — is cryptographically signed using HMAC-SHA256 and committed to the blockchain after RAFT consensus among validator nodes.
-
-Smart contracts, or chaincode, enforce business logic automatically. When an item is received at the dock, the chaincode verifies the sender's credentials, updates world state, and emits an immutable event log. This eliminates the need for trusted intermediaries and reduces reconciliation errors by up to 94%.
-
-Security is enforced through mutual TLS authentication, X.509 certificates, and role-based access control with JWT tokens. Replay attacks are prevented using nonce sequences. The system achieves approximately 280 transactions per second with an average latency of 410-650ms under load.
-
-The Digital Twin layer provides a virtual replica of the warehouse, synchronizing physical state with the blockchain ledger in real time. Anomaly detection algorithms flag discrepancies between physical sensor readings and expected state, alerting operators to potential theft, misplacement, or hardware failures.
-
-Future work includes integration with supply chain partners through cross-chain atomic swaps, zero-knowledge proofs for privacy-preserving audits, and machine learning models trained on blockchain event patterns to predict demand and optimize warehouse layout automatically.`
-  },
-  ai: {
-    title: 'AI in Healthcare Report',
-    text: `Artificial intelligence is rapidly transforming healthcare delivery across diagnostics, drug discovery, and personalized treatment. Machine learning models trained on medical imaging datasets now achieve diagnostic accuracy comparable to experienced radiologists in detecting conditions such as diabetic retinopathy, skin cancer, and pneumonia from chest X-rays.
-
-Natural language processing enables clinical documentation to be generated automatically from physician-patient conversations, reducing administrative burden by an estimated 40% and allowing healthcare professionals to spend more time in direct patient care. Large language models fine-tuned on medical literature can summarize research papers, flag drug interactions, and answer clinical queries in real time.
-
-However, significant challenges remain. AI systems trained on biased datasets may perpetuate or amplify health disparities across demographic groups. The black-box nature of deep learning models creates explainability challenges in clinical settings where physicians must justify decisions to patients and regulators.
-
-Regulatory frameworks are evolving rapidly. The FDA has approved over 500 AI-enabled medical devices as of 2025, with new guidance emphasizing continuous performance monitoring and post-market surveillance. The EU AI Act classifies most medical AI systems as high-risk, requiring conformity assessments, transparency disclosures, and human oversight mechanisms.
-
-Privacy remains a critical concern. Federated learning approaches allow models to be trained across multiple hospital systems without raw patient data leaving institutional boundaries. Differential privacy techniques add calibrated noise to training processes, providing mathematical guarantees against re-identification.
-
-The economic impact is projected to reach $45 billion annually by 2030, driven primarily by diagnostic imaging AI, predictive analytics for hospital operations, and drug discovery acceleration. Successful implementation requires multidisciplinary teams combining clinical expertise, data science capabilities, and robust change management to ensure adoption by frontline healthcare workers.`
-  },
-  startup: {
-    title: 'Startup Pitch Deck Notes',
-    text: `Product: FlowSync — an AI-powered workflow automation platform that eliminates repetitive cross-tool data entry for small and medium businesses. The platform integrates with 200+ SaaS tools including Salesforce, HubSpot, Notion, Slack, and Jira through a no-code visual builder.
-
-Problem: SMBs lose an average of 8 hours per employee per week on manual data synchronization between tools. Existing solutions like Zapier require technical knowledge and charge per task, making costs unpredictable at scale.
-
-Solution: FlowSync uses intent recognition to understand workflow goals described in plain English, automatically builds the automation pipeline, and self-heals when APIs change. The AI monitors execution in real time and suggests optimizations based on usage patterns.
-
-Market: Total addressable market is $47B globally, with 5.6 million SMBs in the US alone spending $8.4B annually on workflow automation tools. We target the segment of 500K+ businesses with 10-100 employees that have outgrown spreadsheets but cannot afford enterprise solutions.
-
-Traction: 2,400 paying customers across 12 countries, $180K MRR, 94% monthly retention, NPS of 72. Grew 340% year over year with zero paid marketing — entirely through product-led growth and referrals.
-
-Team: CEO previously scaled a SaaS product to $10M ARR at Atlassian. CTO built distributed systems at Stripe. Head of AI published research on autonomous agents at NeurIPS 2024.
-
-Financials: Raising $8M Series A at $40M pre-money valuation. Funds allocated: 60% engineering (10 new hires), 25% sales and marketing (first dedicated sales team), 15% infrastructure and compliance.
-
-Risks: Competition from Zapier and Make.com, potential API deprecations from major SaaS providers, and dependency on OpenAI infrastructure. Mitigations include proprietary model fine-tuning, partnership agreements with key API providers, and a multi-model architecture.`
-  }
+  blockchain:{title:'Blockchain & IoT',text:`Blockchain technology combined with the Internet of Things represents a transformative convergence for modern industrial systems. Traditional warehouse management systems suffer from data silos, lack of transparency, and vulnerability to fraud. Permissioned blockchain architectures, such as Hyperledger Fabric, offer a solution by providing an immutable, distributed ledger that records every transaction in a tamper-proof manner.\n\nThe integration of RFID sensors, ESP32 microcontrollers, and edge computing gateways enables real-time data collection from physical warehouse environments. Each scan event — receipt, transfer, picking, or shipment — is cryptographically signed using HMAC-SHA256 and committed to the blockchain after RAFT consensus among validator nodes.\n\nSmart contracts enforce business logic automatically. When an item is received at the dock, the chaincode verifies the sender's credentials, updates world state, and emits an immutable event log. This eliminates the need for trusted intermediaries and reduces reconciliation errors by up to 94%.\n\nSecurity is enforced through mutual TLS authentication, X.509 certificates, and role-based access control with JWT tokens. The system achieves approximately 280 transactions per second with an average latency of 410ms under load.\n\nThe Digital Twin layer provides a virtual replica of the warehouse, synchronizing physical state with the blockchain ledger in real time. Anomaly detection algorithms flag discrepancies between sensor readings and expected state, alerting operators to potential theft or hardware failures.\n\nFuture work includes cross-chain atomic swaps, zero-knowledge proofs for privacy-preserving audits, and machine learning models trained on blockchain event patterns to predict demand automatically.`},
+  ai:{title:'AI in Healthcare',text:`Artificial intelligence is rapidly transforming healthcare delivery across diagnostics, drug discovery, and personalized treatment. Machine learning models trained on medical imaging datasets now achieve diagnostic accuracy comparable to experienced radiologists in detecting conditions such as diabetic retinopathy, skin cancer, and pneumonia from chest X-rays.\n\nNatural language processing enables clinical documentation to be generated automatically from physician-patient conversations, reducing administrative burden by an estimated 40%. Large language models fine-tuned on medical literature can summarize research papers, flag drug interactions, and answer clinical queries in real time.\n\nHowever, significant challenges remain. AI systems trained on biased datasets may perpetuate health disparities across demographic groups. The black-box nature of deep learning models creates explainability challenges in clinical settings where physicians must justify decisions to patients and regulators.\n\nThe FDA has approved over 500 AI-enabled medical devices as of 2025, with new guidance emphasizing continuous performance monitoring and post-market surveillance. The EU AI Act classifies most medical AI systems as high-risk, requiring conformity assessments and human oversight mechanisms.\n\nFederated learning approaches allow models to be trained across multiple hospital systems without raw patient data leaving institutional boundaries. Differential privacy techniques add calibrated noise to training processes, providing mathematical guarantees against re-identification.\n\nThe economic impact is projected to reach $45 billion annually by 2030, driven primarily by diagnostic imaging AI, predictive analytics for hospital operations, and drug discovery acceleration.`},
+  startup:{title:'Startup Pitch Deck',text:`Product: FlowSync — an AI-powered workflow automation platform that eliminates repetitive cross-tool data entry for small and medium businesses. The platform integrates with 200+ SaaS tools including Salesforce, HubSpot, Notion, Slack, and Jira through a no-code visual builder.\n\nProblem: SMBs lose an average of 8 hours per employee per week on manual data synchronization between tools. Existing solutions like Zapier require technical knowledge and charge per task, making costs unpredictable at scale.\n\nSolution: FlowSync uses intent recognition to understand workflow goals described in plain English, automatically builds the automation pipeline, and self-heals when APIs change. The AI monitors execution in real time and suggests optimizations based on usage patterns.\n\nMarket: Total addressable market is $47B globally, with 5.6 million SMBs in the US alone spending $8.4B annually on workflow automation tools. We target businesses with 10-100 employees that have outgrown spreadsheets but cannot afford enterprise solutions.\n\nTraction: 2,400 paying customers across 12 countries, $180K MRR, 94% monthly retention, NPS of 72. Grew 340% year over year through product-led growth and referrals.\n\nTeam: CEO previously scaled a SaaS product to $10M ARR at Atlassian. CTO built distributed systems at Stripe. Head of AI published research on autonomous agents at NeurIPS 2024.\n\nFinancials: Raising $8M Series A at $40M pre-money valuation. 60% engineering, 25% sales and marketing, 15% infrastructure.`},
+  climate:{title:'Climate Tech Report',text:`The climate technology sector attracted record investment of $89 billion in 2024, driven by accelerating policy support, declining renewable energy costs, and growing corporate sustainability commitments. Solar and wind energy generation now account for 35% of global electricity production, up from 9% in 2015.\n\nBattery storage technology has emerged as the critical enabler of the energy transition. Lithium-iron-phosphate battery costs have declined 89% over the past decade, reaching $98 per kilowatt-hour in 2024. Next-generation solid-state batteries promise energy density improvements of 40% and elimination of thermal runaway risks.\n\nGreen hydrogen production costs have fallen to $3.50 per kilogram in favorable locations, approaching the economic threshold for industrial applications. Electrolyzers powered by surplus renewable energy can produce green hydrogen with near-zero carbon emissions, offering a pathway to decarbonize steel, cement, and chemical manufacturing.\n\nCarbon capture and storage remains controversial. Direct air capture technology removes CO2 from the atmosphere at costs between $250 and $600 per ton. The United States Inflation Reduction Act has catalyzed $300 billion in clean energy investment since 2022.\n\nEmerging opportunities include grid-scale long-duration energy storage, sustainable aviation fuel, precision agriculture using remote sensing and AI, and ocean-based carbon removal. Commonwealth Fusion Systems and TAE Technologies each raised over $1 billion in private capital for fusion energy research.`},
+  legal:{title:'Software License Agreement',text:`This Software License Agreement is entered into as of January 1, 2025 between TechCorp Inc., a Delaware corporation, and the end user.\n\n1. GRANT OF LICENSE. Subject to the terms of this Agreement, Licensor grants Licensee a non-exclusive, non-transferable, limited license to install and use the Software solely for internal business purposes.\n\n2. RESTRICTIONS. Licensee shall not copy, modify, or distribute the Software; reverse engineer or decompile the Software; sublicense, sell, or transfer the Software; use the Software for any unlawful purpose in violation of applicable laws.\n\n3. INTELLECTUAL PROPERTY. The Software and all copies are proprietary to Licensor. All rights not specifically granted herein are reserved to Licensor.\n\n4. TERM AND TERMINATION. This Agreement is effective until terminated. Licensor may terminate immediately upon written notice if Licensee breaches any provision. Upon termination, Licensee must destroy all copies of the Software.\n\n5. LIMITATION OF LIABILITY. IN NO EVENT SHALL LICENSOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES. LIABILITY SHALL NOT EXCEED AMOUNTS PAID IN THE TWELVE MONTHS PRECEDING THE CLAIM.\n\n6. GOVERNING LAW. This Agreement shall be governed by the laws of Delaware. Disputes shall be resolved through binding arbitration under rules of the American Arbitration Association.\n\n7. ENTIRE AGREEMENT. This Agreement constitutes the entire agreement and supersedes all prior agreements and understandings with respect to the Software.`}
 };
 
-let currentDoc = '';
-let currentDemoKey = '';
+let currentDoc='', lastAnalysis=null, charts={};
 
-function loadDemo(key) {
-  currentDemoKey = key;
-  const demo = DEMOS[key];
-  document.getElementById('doc-input').value = demo.text;
-  document.querySelectorAll('.demo-doc').forEach(d => d.classList.remove('active'));
-  event.target.classList.add('active');
+// ── NLP Engine ───────────────────────────────────────────────────────────────
+const STOPWORDS=new Set('the a an and or but in on at to for of with is are was were be been being have has had do does did will would could should may might shall this that these those it its i we you he she they all also from by about into through during before after above below between each no not only own same so than too very just because if when where how which who what there their our your as re its'.split(' '));
+
+function tokenize(text){return text.toLowerCase().match(/\b[a-z][a-z'-]{2,}\b/g)||[]}
+
+function sentences(text){return text.match(/[^.!?\n]+[.!?\n]+/g)?.map(s=>s.trim()).filter(s=>s.length>25)||[]}
+
+function computeTfIdf(text,topN=25){
+  const words=tokenize(text).filter(w=>!STOPWORDS.has(w)&&w.length>2);
+  const freq={};
+  words.forEach(w=>freq[w]=(freq[w]||0)+1);
+  const total=words.length||1;
+  return Object.entries(freq).map(([word,f])=>({word,score:(f/total)*Math.log(1+total/(1+f)),freq:f}))
+    .sort((a,b)=>b.score-a.score).slice(0,topN);
 }
 
-function onDrag(e, active) {
-  e.preventDefault();
-  document.getElementById('drop-zone').classList.toggle('drag', active);
+function extractBigrams(text,topN=8){
+  const words=tokenize(text).filter(w=>!STOPWORDS.has(w)&&w.length>2);
+  const bg={};
+  for(let i=0;i<words.length-1;i++){const k=`${words[i]} ${words[i+1]}`;bg[k]=(bg[k]||0)+1}
+  return Object.entries(bg).filter(([,f])=>f>1).sort((a,b)=>b[1]-a[1]).slice(0,topN).map(([w])=>w);
 }
 
-function onDrop(e) {
-  e.preventDefault();
-  const file = e.dataTransfer.files[0];
-  if (file) readFile(file);
-  document.getElementById('drop-zone').classList.remove('drag');
+function sentSim(s1,s2){
+  const w1=new Set(tokenize(s1).filter(w=>!STOPWORDS.has(w)));
+  const w2=new Set(tokenize(s2).filter(w=>!STOPWORDS.has(w)));
+  if(!w1.size||!w2.size)return 0;
+  return[...w1].filter(w=>w2.has(w)).length/(Math.log(w1.size+1)+Math.log(w2.size+1));
 }
 
-function handleFile(e) { readFile(e.target.files[0]); }
-
-function readFile(file) {
-  const reader = new FileReader();
-  reader.onload = ev => { document.getElementById('doc-input').value = ev.target.result; };
-  reader.readAsText(file);
+function textRank(sents,topN=5){
+  if(!sents.length)return[];
+  const scores=sents.map((s,i)=>({text:s,score:sents.reduce((a,t,j)=>a+(i!==j?sentSim(s,t):0),0),index:i}));
+  return[...scores].sort((a,b)=>b.score-a.score).slice(0,topN).sort((a,b)=>a.index-b.index);
 }
 
-// ── NLP Engine ───────────────────────────────────────────────────────────
-function tokenize(text) { return text.toLowerCase().match(/\b[a-z][a-z'-]{2,}\b/g) || []; }
-
-function sentences(text) {
-  return text.match(/[^.!?\n]+[.!?\n]+/g)?.map(s=>s.trim()).filter(s=>s.length>30) || [];
+function extractTopics(keywords){
+  const MAP={blockchain:{label:'Blockchain',color:'#f0883e'},iot:{label:'IoT',color:'#3fb950'},security:{label:'Security',color:'#f85149'},data:{label:'Data',color:'#58a6ff'},machine:{label:'ML/AI',color:'#bc8cff'},artificial:{label:'AI',color:'#bc8cff'},learning:{label:'ML/AI',color:'#bc8cff'},model:{label:'ML Models',color:'#bc8cff'},healthcare:{label:'Healthcare',color:'#3fb950'},privacy:{label:'Privacy',color:'#f85149'},market:{label:'Market',color:'#d29922'},product:{label:'Product',color:'#58a6ff'},smart:{label:'Smart Contracts',color:'#f0883e'},sensor:{label:'Sensors',color:'#3fb950'},cloud:{label:'Cloud',color:'#58a6ff'},startup:{label:'Startup',color:'#d29922'},risk:{label:'Risk',color:'#f85149'},digital:{label:'Digital Twin',color:'#bc8cff'},platform:{label:'Platform',color:'#58a6ff'},climate:{label:'Climate',color:'#3fb950'},energy:{label:'Energy',color:'#d29922'},investment:{label:'Investment',color:'#d29922'},legal:{label:'Legal',color:'#8b949e'},license:{label:'Licensing',color:'#8b949e'},carbon:{label:'Carbon',color:'#3fb950'},renewable:{label:'Renewables',color:'#3fb950'},transaction:{label:'Transactions',color:'#f0883e'}};
+  const found=[],seen=new Set();
+  keywords.forEach(k=>{const m=MAP[k.word];if(m&&!seen.has(m.label)){found.push(m);seen.add(m.label)}});
+  return found.slice(0,10);
 }
 
-const STOPWORDS = new Set('the a an and or but in on at to for of with is are was were be been being have has had do does did will would could should may might shall this that these those it its i we you he she they all also from by about into through during before after above below between each no not only own same so than too very just because if when where how which who what there their our your as'.split(' '));
-
-function tfIdf(text) {
-  const words = tokenize(text).filter(w => !STOPWORDS.has(w) && w.length > 3);
-  const freq = {};
-  words.forEach(w => freq[w] = (freq[w]||0) + 1);
-  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([w])=>w);
-}
-
-function extractSentences(text, keywords) {
-  const sents = sentences(text);
-  return sents.map(s => {
-    const words = tokenize(s);
-    const score = keywords.reduce((acc, k) => acc + (words.filter(w=>w===k).length * 2), 0) + (s.length > 80 ? 1 : 0);
-    return { text: s, score };
-  }).sort((a,b)=>b.score-a.score).slice(0,5);
-}
-
-function extractTopics(keywords) {
-  const TOPIC_MAP = {
-    blockchain: {label:'Blockchain',color:'#f0883e'},
-    iot: {label:'IoT',color:'#3fb950'},
-    security: {label:'Security',color:'#f85149'},
-    data: {label:'Data',color:'#58a6ff'},
-    machine: {label:'Machine Learning',color:'#bc8cff'},
-    artificial: {label:'AI',color:'#bc8cff'},
-    learning: {label:'ML/AI',color:'#bc8cff'},
-    model: {label:'ML Models',color:'#bc8cff'},
-    healthcare: {label:'Healthcare',color:'#3fb950'},
-    privacy: {label:'Privacy',color:'#f85149'},
-    market: {label:'Market',color:'#d29922'},
-    product: {label:'Product',color:'#58a6ff'},
-    smart: {label:'Smart Contracts',color:'#f0883e'},
-    sensor: {label:'Sensors',color:'#3fb950'},
-    network: {label:'Networking',color:'#58a6ff'},
-    cloud: {label:'Cloud',color:'#58a6ff'},
-    startup: {label:'Startup',color:'#d29922'},
-    customer: {label:'Customer',color:'#3fb950'},
-    risk: {label:'Risk',color:'#f85149'},
-    system: {label:'Systems',color:'#8b949e'},
-    digital: {label:'Digital Twin',color:'#bc8cff'},
-    platform: {label:'Platform',color:'#58a6ff'},
-    real: {label:'Real-time',color:'#3fb950'},
-    transaction: {label:'Transactions',color:'#f0883e'},
-    performance: {label:'Performance',color:'#d29922'},
-  };
-  const found = [];
-  const seen = new Set();
-  keywords.forEach(k => {
-    const match = TOPIC_MAP[k];
-    if (match && !seen.has(match.label)) { found.push(match); seen.add(match.label); }
+function analyzeSentiment(text){
+  const POS=['excellent','innovative','efficient','successful','positive','beneficial','improve','breakthrough','advantage','enable','powerful','robust','effective','remarkable','optimal','achieve','growth','solution','transform','leading','strong'];
+  const NEG=['risk','challenge','problem','fail','error','concern','difficult','threat','issue','prevent','limit','danger','poor','failure','critical','severe','negative','decline','loss','attack','vulnerability','controversy','breach','terminate'];
+  const tokens=text.toLowerCase().split(/\s+/);
+  let pos=0,neg=0;
+  tokens.forEach((w,i)=>{
+    const not=i>0&&/\b(not|no|never|without|lack)\b/.test(tokens[i-1]);
+    if(POS.some(p=>w.startsWith(p.slice(0,5))))not?neg++:pos++;
+    if(NEG.some(n=>w.startsWith(n.slice(0,5))))not?pos++:neg++;
   });
-  return found.slice(0, 10);
+  const posP=Math.min(75,Math.round(pos/Math.max(pos+neg,1)*70));
+  const negP=Math.min(75,Math.round(neg/Math.max(pos+neg,1)*70));
+  const neuP=100-posP-negP;
+  const label=posP>negP+10?'😊 Positive':negP>posP+10?'⚠️ Critical':'😐 Neutral';
+  return{pos:posP,neg:negP,neu:neuP,label};
 }
 
-function buildSummary(text, keywords) {
-  const sents = extractSentences(text, keywords);
-  const top3 = sents.slice(0, 3).map(s => s.text).join(' ');
-  return top3 || text.split('.').slice(0,3).join('.')+'.';
+function readabilityScore(text){
+  const words=text.split(/\s+/).filter(Boolean);
+  const sents=sentences(text);
+  const syllables=words.reduce((a,w)=>a+Math.max(1,(w.match(/[aeiouAEIOU]/g)||[]).length),0);
+  const wps=words.length/Math.max(sents.length,1);
+  const spw=syllables/Math.max(words.length,1);
+  const fk=Math.round(206.835-1.015*wps-84.6*spw);
+  const score=Math.min(100,Math.max(0,fk));
+  const label=score>70?'Easy':score>50?'Moderate':score>30?'Complex':'Academic';
+  const color=score>70?'#3fb950':score>50?'#d29922':score>30?'#f0883e':'#f85149';
+  return{score,label,color};
 }
 
-function analyzeSentiment(text) {
-  const pos = ['success','improve','benefit','effective','innovative','achieve','growth','positive','advantage','solution','enable','powerful','efficient'].filter(w=>text.toLowerCase().includes(w)).length;
-  const neg = ['risk','challenge','problem','fail','error','block','limit','danger','threat','issue','concern','difficult','prevent'].filter(w=>text.toLowerCase().includes(w)).length;
-  const total = pos + neg + 5;
-  return { pos: Math.round((pos+3)/total*100), neg: Math.round(neg/total*100), neu: 0 };
+function extractEntities(text){
+  const r={technologies:[],dates:[],numbers:[],organizations:[],persons:[]};
+  const tech=['blockchain','tensorflow','pytorch','kubernetes','docker','aws','azure','gcp','react','angular','python','java','golang','postgresql','mongodb','kafka','spark','redis','mqtt','rfid','esp32','hyperledger','ethereum','sqlite','fastapi','flask'];
+  r.technologies=tech.filter(t=>new RegExp(`\\b${t}\\b`,'i').test(text));
+  r.dates=[...new Set(text.match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s*\d{4}\b|\b20\d{2}\b/g)||[])].slice(0,6);
+  r.numbers=[...new Set(text.match(/\$[\d,.]+[BMK]?|\d+(?:\.\d+)?%|\d+[BMK]\+?/g)||[])].slice(0,8);
+  r.organizations=[...new Set(text.match(/[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*\s+(?:Inc|Corp|LLC|Ltd|Technologies|Systems|Institute|Foundation|University|Association|Agency)/g)||[])].slice(0,5);
+  r.persons=[...new Set(text.match(/(?:Dr|Mr|Ms|Mrs|Prof|CEO|CTO|CFO)\.\s*[A-Z][a-z]+/g)||[])].slice(0,4);
+  return r;
 }
 
-function answerQuestion(question, text) {
-  const q = question.toLowerCase();
-  const sents = sentences(text);
-  const keywords = tfIdf(text);
-
-  if (q.includes('conclusion') || q.includes('main point') || q.includes('summary')) {
-    const top = extractSentences(text, keywords).slice(0,2).map(s=>s.text).join(' ');
-    return `Based on the document, the main conclusion is: ${top}`;
-  }
-  if (q.includes('risk') || q.includes('challenge') || q.includes('problem')) {
-    const riskSents = sents.filter(s => /risk|challenge|problem|issue|concern|threat|difficult/i.test(s)).slice(0,3);
-    return riskSents.length ? `Key risks and challenges identified: ${riskSents.join(' ')}` : `The document does not explicitly enumerate risks. However, based on context: ${extractSentences(text,['risk','challenge']).slice(0,1).map(s=>s.text).join(' ')}`;
-  }
-  if (q.includes('audience') || q.includes('who')) {
-    const audSents = sents.filter(s => /target|audience|user|customer|stakeholder|organization|company/i.test(s)).slice(0,2);
-    return audSents.length ? `Target audience: ${audSents.join(' ')}` : `The document appears to be aimed at ${keywords.slice(0,3).join(', ')} professionals and practitioners.`;
-  }
-  if (q.includes('technolog') || q.includes('tool') || q.includes('stack')) {
-    const techWords = keywords.filter(k => /blockchain|iot|ml|ai|cloud|rfid|mqtt|docker|api|python|react|sql/i.test(k));
-    const techSents = sents.filter(s => /blockchain|iot|machine learning|api|cloud|sensor|platform|framework/i.test(s)).slice(0,2);
-    return `Technologies mentioned: ${techWords.join(', ')}. ${techSents.join(' ')}`;
-  }
-  // Generic: find most relevant sentence
-  const qWords = tokenize(q).filter(w=>!STOPWORDS.has(w));
-  const ranked = sents.map(s=>({ s, score: qWords.filter(w=>s.toLowerCase().includes(w)).length })).sort((a,b)=>b.score-a.score);
-  return ranked[0]?.score > 0 ? `Based on the document: ${ranked.slice(0,2).map(r=>r.s).join(' ')}` : `The document discusses ${keywords.slice(0,5).join(', ')}. The most relevant passage: ${sents[0]}`;
+// ── Charts ───────────────────────────────────────────────────────────────────
+function buildKeywordChart(kws){
+  const ctx=document.getElementById('keyword-chart').getContext('2d');
+  if(charts.kw)charts.kw.destroy();
+  charts.kw=new Chart(ctx,{type:'bar',data:{labels:kws.slice(0,10).map(k=>k.word),datasets:[{label:'Frequency',data:kws.slice(0,10).map(k=>k.freq),backgroundColor:'rgba(88,166,255,.7)',borderColor:'rgba(88,166,255,1)',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b949e',font:{size:11}},grid:{color:'#30363d'}},y:{ticks:{color:'#8b949e',font:{size:11}},grid:{color:'#30363d'}}}}});
 }
 
-// ── Main analysis ─────────────────────────────────────────────────────────
-function analyzeDoc() {
-  const text = document.getElementById('doc-input').value.trim();
-  if (!text || text.length < 50) { alert('Please paste a document with at least a few sentences.'); return; }
-  currentDoc = text;
+function buildSentimentChart(s){
+  const ctx=document.getElementById('sentiment-chart').getContext('2d');
+  if(charts.sent)charts.sent.destroy();
+  charts.sent=new Chart(ctx,{type:'doughnut',data:{labels:['Positive','Neutral','Negative'],datasets:[{data:[s.pos,s.neu,s.neg],backgroundColor:['rgba(63,185,80,.8)','rgba(33,38,45,.9)','rgba(248,81,73,.8)'],borderColor:['#3fb950','#30363d','#f85149'],borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#8b949e',font:{size:11},padding:12}}}}});
+}
 
-  const depth = document.getElementById('depth-sel').value;
-  const delay = {quick:1500, standard:2500, deep:4500}[depth];
-
+// ── Render ───────────────────────────────────────────────────────────────────
+function analyzeDoc(){
+  const text=document.getElementById('doc-input').value.trim();
+  if(!text||text.length<50){showToast('❌','Please paste a document with at least a few sentences.');return}
+  currentDoc=text;
+  const delay={quick:1500,standard:2800,deep:5000}[document.getElementById('depth-sel').value];
   document.getElementById('results-area').classList.remove('hidden');
   document.getElementById('results-area').scrollIntoView({behavior:'smooth',block:'start'});
-
-  // Reset steps
-  ['s1','s2','s3','s4','s5'].forEach(id => {
-    const el = document.getElementById(id);
-    el.className = 'step';
-    el.querySelector('.step-dot').style.cssText = '';
-  });
-
-  const stepTimes = [0, delay*0.2, delay*0.4, delay*0.65, delay*0.85];
-  ['s1','s2','s3','s4','s5'].forEach((id,i) => {
-    setTimeout(() => {
-      document.getElementById(id).classList.add(i<4 ? 'active-step' : 'done');
-      if (i>0) document.getElementById(['s1','s2','s3','s4'][i-1])?.classList.replace('active-step','done');
-    }, stepTimes[i]);
-  });
-
-  // Hide results while processing
-  document.getElementById('summary-text').textContent = '';
-  document.getElementById('topics-area').innerHTML = '';
-  document.getElementById('key-sentences').innerHTML = '';
-
-  setTimeout(() => renderResults(text), delay);
+  ['s1','s2','s3','s4','s5','s6'].forEach(id=>document.getElementById(id).className='step');
+  const ids=['s1','s2','s3','s4','s5','s6'];
+  const times=[0,delay*.18,delay*.38,delay*.55,delay*.72,delay*.9];
+  ids.forEach((id,i)=>setTimeout(()=>{
+    document.getElementById(id).classList.add(i<ids.length-1?'active-step':'done');
+    if(i>0)document.getElementById(ids[i-1])?.classList.replace('active-step','done');
+  },times[i]));
+  setTimeout(()=>renderResults(text),delay);
 }
 
-function renderResults(text) {
-  const keywords = tfIdf(text);
-  const sents = sentences(text);
-  const wordCount = text.split(/\s+/).length;
-  const sentCount = sents.length;
-  const topics = extractTopics(keywords);
-  const readTime = Math.ceil(wordCount/200);
-  const summaryText = buildSummary(text, keywords);
-  const sentiment = analyzeSentiment(text);
-  const compressionPct = Math.round((1 - summaryText.split(/\s+/).length/wordCount)*100);
+function renderResults(text){
+  const kws=computeTfIdf(text,25);
+  const sents=sentences(text);
+  const wc=text.split(/\s+/).filter(Boolean).length;
+  const topics=extractTopics(kws);
+  const sentiment=analyzeSentiment(text);
+  const bigrams=extractBigrams(text);
+  const entities=extractEntities(text);
+  const readability=readabilityScore(text);
+  const keySents=textRank(sents,5);
+  const summaryText=keySents.slice(0,3).map(s=>s.text).join(' ')||sents.slice(0,3).join(' ');
+  const totalEnt=Object.values(entities).flat().length;
+  const comprPct=Math.max(0,Math.round((1-summaryText.split(/\s+/).length/wc)*100));
 
-  // Stats
-  animCount('stat-words', wordCount);
-  animCount('stat-sent', sentCount);
-  animCount('stat-topics', topics.length);
-  document.getElementById('stat-read').textContent = readTime + 'm';
-  animCount('stat-compress', compressionPct, '%');
+  lastAnalysis={text,kws,sents,topics,sentiment,bigrams,entities,readability,summaryText,keySents,wc};
 
-  // Summary
-  document.getElementById('summary-text').innerHTML = summaryText.replace(
-    new RegExp(keywords.slice(0,5).join('|'),'gi'),
-    m=>`<span class="highlight">${m}</span>`
-  );
+  animCount('stat-words',wc);
+  animCount('stat-sent',sents.length);
+  animCount('stat-topics',topics.length);
+  animCount('stat-entities',totalEnt);
+  document.getElementById('stat-read').textContent=Math.ceil(wc/200)+'m';
+  animCount('stat-compress',comprPct,'%');
+  document.getElementById('stat-readability').textContent=readability.label;
 
-  // Sentiment
-  sentiment.neu = 100 - sentiment.pos - sentiment.neg;
-  document.getElementById('sent-bar').innerHTML = `
-    <div class="sent-pos" style="width:${sentiment.pos}%"></div>
-    <div class="sent-neu" style="width:${sentiment.neu}%"></div>
-    <div class="sent-neg" style="width:${sentiment.neg}%"></div>`;
-  const label = sentiment.pos > 40 ? '😊 Positive' : sentiment.neg > 30 ? '⚠️ Critical' : '😐 Neutral';
-  document.getElementById('sentiment-label').textContent = label;
+  const kw5=kws.slice(0,5).map(k=>k.word);
+  const rx=new RegExp(kw5.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');
+  document.getElementById('summary-text').innerHTML=summaryText.replace(rx,m=>`<span class="highlight">${m}</span>`);
 
-  // Topics
-  document.getElementById('topic-count').textContent = topics.length + ' found';
-  document.getElementById('topics-area').innerHTML = topics.map((t,i) =>
-    `<div class="topic-tag" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}44">${t.label}</div>`
-  ).join('');
+  setTimeout(()=>{
+    document.getElementById('bar-pos').style.width=sentiment.pos+'%';
+    document.getElementById('bar-neu').style.width=sentiment.neu+'%';
+    document.getElementById('bar-neg').style.width=sentiment.neg+'%';
+  },200);
+  document.getElementById('pos-pct').textContent=`Positive ${sentiment.pos}%`;
+  document.getElementById('neg-pct').textContent=`Negative ${sentiment.neg}%`;
+  document.getElementById('sentiment-label').textContent=sentiment.label;
 
-  // Key sentences
-  const keySents = extractSentences(text, keywords);
-  document.getElementById('key-sentences').innerHTML = keySents.map((s,i) =>
-    `<div class="key-sentence ${i===0?'high':i<3?'medium':''}">
-      <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Relevance: ${['★★★★★','★★★★☆','★★★☆☆','★★☆☆☆','★☆☆☆☆'][i]} · Sentence ${i+1}</div>
+  document.getElementById('topic-count').textContent=topics.length+' found';
+  document.getElementById('topics-area').innerHTML=topics.map(t=>`<div class="topic-tag" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}44">${t.label}</div>`).join('');
+
+  document.getElementById('bigrams-area').innerHTML=bigrams.length
+    ?bigrams.map(b=>`<div class="bigram-chip">${b}</div>`).join('')
+    :'<span style="color:var(--muted);font-size:12px">No repeated phrases found</span>';
+
+  renderNER(entities);
+  renderWordCloud(kws);
+
+  document.getElementById('key-sentences').innerHTML=keySents.map((s,i)=>`
+    <div class="key-sentence ${i===0?'high':i<3?'medium':''}">
+      <div class="sent-meta">
+        <span>${['★★★★★','★★★★☆','★★★☆☆','★★☆☆☆','★☆☆☆☆'][i]} Relevance</span>
+        <span>Sentence ${s.index+1} of ${sents.length}</span>
+        <span>${s.text.split(/\s+/).length} words</span>
+      </div>
       ${s.text}
-    </div>`
-  ).join('');
+    </div>`).join('');
+
+  buildKeywordChart(kws);
+  buildSentimentChart(sentiment);
+
+  document.getElementById('gauge-score').textContent=readability.score;
+  document.getElementById('gauge-score').style.color=readability.color;
+  document.getElementById('gauge-label').textContent=readability.label+' to read';
+  document.getElementById('gauge-fill').style.cssText=`width:${readability.score}%;background:${readability.color}`;
+
+  const uniq=new Set(tokenize(text)).size;
+  document.getElementById('doc-stats-detail').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Avg sentence length</span><span>${Math.round(wc/Math.max(sents.length,1))} words</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Unique words</span><span>${uniq.toLocaleString()}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Lexical diversity</span><span>${Math.round(uniq/wc*100)}%</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Reading time</span><span>~${Math.ceil(wc/200)} min</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Summary compression</span><span>${comprPct}%</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Top keyword</span><span style="color:var(--accent)">${kws[0]?.word||'—'}</span></div>
+    </div>`;
+
+  saveHistory(text,topics,sentiment);
+  showToast('✅','Analysis complete!');
 }
 
-function animCount(id, target, suffix='') {
-  const el = document.getElementById(id);
-  let n = 0; const step = Math.ceil(target/30);
-  const t = setInterval(() => {
-    n = Math.min(n+step, target);
-    el.textContent = n + suffix;
-    if (n>=target) clearInterval(t);
-  }, 40);
+function renderNER(entities){
+  const CATS=[
+    {key:'technologies',label:'⚙️ Technologies',color:'#58a6ff',bg:'rgba(88,166,255,.1)'},
+    {key:'organizations',label:'🏢 Organizations',color:'#f0883e',bg:'rgba(240,136,62,.1)'},
+    {key:'persons',label:'👤 Persons',color:'#bc8cff',bg:'rgba(188,140,255,.1)'},
+    {key:'dates',label:'📅 Dates',color:'#3fb950',bg:'rgba(63,185,80,.1)'},
+    {key:'numbers',label:'🔢 Numbers & Stats',color:'#d29922',bg:'rgba(210,153,34,.1)'},
+  ];
+  document.getElementById('ner-grid').innerHTML=CATS.map(c=>`
+    <div class="ner-category">
+      <div class="ner-cat-label"><span>${c.label}</span><span style="color:${c.color}">${entities[c.key].length}</span></div>
+      <div class="ner-items">${entities[c.key].length
+        ?entities[c.key].map(x=>`<span class="ner-badge" style="background:${c.bg};color:${c.color};border:1px solid ${c.color}33">${x}</span>`).join('')
+        :'<span style="color:var(--muted);font-size:11px">None detected</span>'
+      }</div>
+    </div>`).join('');
 }
 
-function askQuestion() {
-  if (!currentDoc) { alert('Analyze a document first!'); return; }
-  const q = document.getElementById('qa-input').value.trim();
-  if (!q) return;
-  document.getElementById('qa-q-display').textContent = '❓ ' + q;
-  document.getElementById('qa-answer').textContent = '…';
+function renderWordCloud(kws){
+  const COLS=['#58a6ff','#bc8cff','#3fb950','#f0883e','#d29922','#f85149','#ff7eb3','#79c0ff'];
+  const max=kws[0]?.score||1;
+  document.getElementById('word-cloud').innerHTML=kws.slice(0,28).map((k,i)=>{
+    const sz=12+Math.round((k.score/max)*26);
+    const rot=(i%5-2)*8;
+    return`<span class="cloud-word" style="font-size:${sz}px;color:${COLS[i%COLS.length]};opacity:${.5+(k.score/max)*.5};transform:rotate(${rot}deg);font-weight:${sz>24?800:sz>18?600:400}">${k.word}</span>`;
+  }).join('');
+}
+
+// ── Interactions ──────────────────────────────────────────────────────────────
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+function loadDemo(key,el){
+  document.getElementById('doc-input').value=DEMOS[key].text;
+  document.querySelectorAll('.demo-doc').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+  updateWordCount();
+  analyzeDoc();
+}
+
+function updateWordCount(){
+  const n=document.getElementById('doc-input').value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('word-counter').textContent=n?n.toLocaleString()+' words':'0 words';
+}
+
+function onDrag(e,a){e.preventDefault();document.getElementById('drop-zone').classList.toggle('drag',a)}
+function onDrop(e){e.preventDefault();const f=e.dataTransfer.files[0];if(f)readFile(f);document.getElementById('drop-zone').classList.remove('drag')}
+function handleFile(e){readFile(e.target.files[0])}
+function readFile(f){const r=new FileReader();r.onload=ev=>{document.getElementById('doc-input').value=ev.target.result;updateWordCount()};r.readAsText(f)}
+
+function askQuestion(){
+  if(!currentDoc){showToast('❌','Analyze a document first!');return}
+  const q=document.getElementById('qa-input').value.trim();
+  if(!q)return;
+  document.getElementById('qa-q-display').textContent='❓ '+q;
+  document.getElementById('qa-answer').textContent='…';
   document.getElementById('qa-result').classList.remove('hidden');
-  setTimeout(() => {
-    document.getElementById('qa-answer').textContent = answerQuestion(q, currentDoc);
-  }, 800);
+  setTimeout(()=>{document.getElementById('qa-answer').textContent=answerQ(q,currentDoc)},600);
 }
 
-function quickQ(el) {
-  document.getElementById('qa-input').value = el.textContent;
+function answerQ(q,text){
+  const lower=q.toLowerCase();
+  const sents=sentences(text);
+  if(/conclusion|main point|summary|key finding/.test(lower)){return textRank(sents,2).map(s=>s.text).join(' ')}
+  if(/risk|challenge|problem|concern/.test(lower)){const rs=sents.filter(s=>/risk|challenge|problem|issue|concern|threat/i.test(s)).slice(0,2);return rs.length?rs.join(' '):'No explicit risks found. Key topics: '+computeTfIdf(text,5).map(k=>k.word).join(', ')}
+  if(/audience|target|who|customer/.test(lower)){const as=sents.filter(s=>/target|audience|user|customer|stakeholder/i.test(s)).slice(0,2);return as.length?as.join(' '):'The document appears aimed at technical and business professionals.'}
+  if(/technolog|tool|stack|platform/.test(lower)){const ents=extractEntities(text);return`Technologies: ${ents.technologies.join(', ')||'not specified'}. `+sents.filter(s=>/technology|platform|framework/i.test(s)).slice(0,1).join('')}
+  if(/benefit|advantage|value|opportunity/.test(lower)){const bs=sents.filter(s=>/benefit|advantage|improve|enable|achieve|value/i.test(s)).slice(0,2);return bs.length?bs.join(' '):textRank(sents,1).map(s=>s.text).join('')}
+  if(/market|size|revenue|growth/.test(lower)){const ms=sents.filter(s=>/market|billion|million|revenue|MRR|ARR|\$[\d]/i.test(s)).slice(0,2);return ms.length?ms.join(' '):'No explicit market data found.'}
+  const qw=tokenize(q).filter(w=>!STOPWORDS.has(w));
+  const ranked=sents.map(s=>({s,score:qw.filter(w=>s.toLowerCase().includes(w)).length})).sort((a,b)=>b.score-a.score);
+  return ranked[0]?.score>0?ranked.slice(0,2).map(r=>r.s).join(' '):`Key themes: ${computeTfIdf(text,5).map(k=>k.word).join(', ')}.`;
+}
+
+function quickQ(el){
+  document.getElementById('qa-input').value=el.textContent;
+  switchTab('qa',document.querySelectorAll('.tab')[4]);
   askQuestion();
 }
 
-function clearAll() {
-  document.getElementById('doc-input').value = '';
+function animCount(id,target,suffix=''){
+  const el=document.getElementById(id);let n=0;
+  const step=Math.ceil(target/30);
+  const t=setInterval(()=>{n=Math.min(n+step,target);el.textContent=n.toLocaleString()+suffix;if(n>=target)clearInterval(t)},40);
+}
+
+function clearAll(){
+  document.getElementById('doc-input').value='';
   document.getElementById('results-area').classList.add('hidden');
   document.querySelectorAll('.demo-doc').forEach(d=>d.classList.remove('active'));
-  currentDoc = ''; currentDemoKey = '';
+  document.getElementById('word-counter').textContent='0 words';
+  currentDoc='';lastAnalysis=null;
 }
 
-function copySummary() {
+function copySummary(){
   navigator.clipboard.writeText(document.getElementById('summary-text').innerText);
-  event.target.textContent = '✓ Copied'; setTimeout(()=>event.target.textContent='Copy',1500);
+  showToast('📋','Summary copied!');
 }
 
-function exportResults() {
-  if (!currentDoc) { alert('Analyze a document first!'); return; }
-  const content = `DocuMind Export\n${'='.repeat(40)}\n\nSUMMARY:\n${document.getElementById('summary-text')?.innerText||''}\n\nKEY SENTENCES:\n${document.getElementById('key-sentences')?.innerText||''}`;
-  const blob = new Blob([content],{type:'text/plain'});
-  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='documind-export.txt'; a.click();
+function exportAs(format){
+  if(!lastAnalysis){showToast('❌','Analyze a document first!');return}
+  document.getElementById('export-menu').classList.remove('open');
+  const{summaryText,kws,topics,sentiment,keySents,entities,readability,wc}=lastAnalysis;
+  let content,filename,mime='text/plain';
+  if(format==='txt'){
+    content=`DocuMind Analysis\n${'='.repeat(40)}\n\nSUMMARY:\n${summaryText}\n\nTOPICS:\n${topics.map(t=>t.label).join(', ')}\n\nTOP KEYWORDS:\n${kws.slice(0,10).map(k=>`- ${k.word} (${k.freq}x)`).join('\n')}\n\nSENTIMENT: Positive ${sentiment.pos}% / Neutral ${sentiment.neu}% / Negative ${sentiment.neg}%\n\nKEY SENTENCES:\n${keySents.map((s,i)=>`${i+1}. ${s.text}`).join('\n\n')}\n\nNAMED ENTITIES:\nTechnologies: ${entities.technologies.join(', ')||'None'}\nNumbers: ${entities.numbers.join(', ')||'None'}\nDates: ${entities.dates.join(', ')||'None'}\n\nREADABILITY: ${readability.score}/100 (${readability.label})`;
+    filename='documind-export.txt';
+  }else if(format==='md'){
+    content=`# DocuMind Analysis\n\n## Summary\n${summaryText}\n\n## Topics\n${topics.map(t=>`- ${t.label}`).join('\n')}\n\n## Keywords\n|Word|Frequency|\n|---|---|\n${kws.slice(0,10).map(k=>`|${k.word}|${k.freq}|`).join('\n')}\n\n## Sentiment\n- Positive: ${sentiment.pos}%\n- Neutral: ${sentiment.neu}%\n- Negative: ${sentiment.neg}%\n\n## Key Sentences\n${keySents.map((s,i)=>`${i+1}. ${s.text}`).join('\n\n')}\n\n## Entities\n- **Technologies:** ${entities.technologies.join(', ')||'None'}\n- **Numbers:** ${entities.numbers.join(', ')||'None'}\n- **Dates:** ${entities.dates.join(', ')||'None'}\n\n## Readability\n${readability.score}/100 — ${readability.label}\n\n---\n*Generated by [DocuMind](https://sneha-chandra.github.io/documind)*`;
+    filename='documind-export.md';mime='text/markdown';
+  }else{
+    content=JSON.stringify({summary:summaryText,topics:topics.map(t=>t.label),keywords:kws.slice(0,15).map(k=>({word:k.word,score:+k.score.toFixed(4),frequency:k.freq})),sentiment,readability,entities,keySentences:keySents.map(s=>s.text)},null,2);
+    filename='documind-export.json';mime='application/json';
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=filename;a.click();
+  showToast('✅',`Exported as ${filename}`);
 }
+
+function toggleExportMenu(){document.getElementById('export-menu').classList.toggle('open')}
+document.addEventListener('click',e=>{if(!e.target.closest('.export-wrap'))document.getElementById('export-menu').classList.remove('open')});
+
+// History
+function saveHistory(text,topics,sentiment){
+  let h=JSON.parse(localStorage.getItem('dm-history')||'[]');
+  h.unshift({preview:text.slice(0,80)+'…',topics:topics.slice(0,3).map(t=>t.label).join(', '),sentiment:sentiment.label,words:text.split(/\s+/).filter(Boolean).length,saved:new Date().toLocaleDateString()});
+  localStorage.setItem('dm-history',JSON.stringify(h.slice(0,5)));
+  renderHistory();
+}
+
+function renderHistory(){
+  const h=JSON.parse(localStorage.getItem('dm-history')||'[]');
+  document.getElementById('history-list').innerHTML=h.length
+    ?h.map(x=>`<div class="history-item"><div><div style="color:var(--text);margin-bottom:3px">${x.preview}</div><div style="color:var(--muted);font-size:11px">${x.topics||'—'} · ${x.sentiment} · ${x.words} words · ${x.saved}</div></div></div>`).join('')
+    :'<div style="color:var(--muted);font-size:13px">No saved analyses yet.</div>';
+}
+
+function toggleHistory(){document.getElementById('history-panel').classList.toggle('hidden');if(!document.getElementById('history-panel').classList.contains('hidden'))renderHistory()}
+function clearHistory(){localStorage.removeItem('dm-history');renderHistory();showToast('🗑️','History cleared')}
+
+function showToast(icon,msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();analyzeDoc()}});
+renderHistory();
 </script>
 </body>
 </html>
